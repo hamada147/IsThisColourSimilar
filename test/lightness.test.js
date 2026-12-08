@@ -22,7 +22,7 @@ const SAMPLES = [
 ];
 
 for (const artifact of ARTIFACTS) {
-	const { Colour } = artifact;
+	const Colour = artifact.Colour;
 	const lightness = (r, g, b) => Colour.rgba2lab(r, g, b, 1)[0];
 
 	describe(`adjustLightness [${artifact.name}]`, () => {

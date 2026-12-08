@@ -4,6 +4,7 @@ const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const {
 	ARTIFACTS,
+	LINKS,
 	allure,
 	classify,
 	assertClose,
@@ -74,7 +75,7 @@ const EPIC = "Colour difference";
 const FEATURE = "deltaE00 (CIEDE2000)";
 
 for (const artifact of ARTIFACTS) {
-	const { Colour } = artifact;
+	const Colour = artifact.Colour;
 
 	describe(`deltaE00 [${artifact.name}]`, () => {
 		describe("published reference data", () => {
@@ -93,7 +94,7 @@ for (const artifact of ARTIFACTS) {
 								"The 34 pairs published with the CIEDE2000 implementation notes are the " +
 								"accepted conformance test for the formula. They target the a′ rescaling, " +
 								"hue wrap-around, near-neutral colours and the blue-region rotation term.",
-							links: ["sharma"],
+							links: [LINKS.sharma],
 						},
 						artifact,
 					);
@@ -122,7 +123,7 @@ for (const artifact of ARTIFACTS) {
 							"case-by-case transcription of the paper (`test/support/ciede2000-reference.js`) " +
 							"across the whole Lab range. This reaches branch combinations that the 34 " +
 							"published pairs never exercise.",
-						links: ["sharma"],
+						links: [LINKS.sharma],
 					},
 					artifact,
 				);
@@ -138,7 +139,9 @@ for (const artifact of ARTIFACTS) {
 					const diff = Math.abs(
 						Colour.deltaE00(p, q) - ciede2000Reference(p, q),
 					);
-					if (diff > worst.diff) worst = { diff, p, q };
+					if (diff > worst.diff) {
+						worst = { diff, p, q };
+					}
 				}
 				await allure.attachment(
 					"worst-case pair",
@@ -185,7 +188,7 @@ for (const artifact of ARTIFACTS) {
 							feature: FEATURE,
 							story,
 							severity: "critical",
-							links: ["sharma"],
+							links: [LINKS.sharma],
 						},
 						artifact,
 					);
@@ -240,14 +243,15 @@ for (const artifact of ARTIFACTS) {
 						description:
 							"CIEDE2000 is symmetric by construction. Asymmetry would mean the " +
 							"hue-difference or mean-hue branches depend on argument order.",
-						links: ["sharma"],
+						links: [LINKS.sharma],
 					},
 					artifact,
 				);
 				const pairs = SHARMA_CASES.map((r) => [r.slice(0, 3), r.slice(3, 6)]);
 				const rnd = seededRandom(2);
-				for (let i = 0; i < 5000; i++)
+				for (let i = 0; i < 5000; i++) {
 					pairs.push([randomLab(rnd), randomLab(rnd)]);
+				}
 				for (const [p, q] of pairs) {
 					assertClose(
 						Colour.deltaE00(p, q),
@@ -276,13 +280,18 @@ for (const artifact of ARTIFACTS) {
 					[0, -128, -128],
 				];
 				const samples = [...extremes];
-				for (let i = 0; i < 5000; i++) samples.push(randomLab(rnd));
-				for (let i = 0; i + 1 < samples.length; i++) {
-					const d = Colour.deltaE00(samples[i], samples[i + 1]);
+				for (let i = 0; i < 5000; i++) {
+					samples.push(randomLab(rnd));
+				}
+				// Each sample is compared with the next one.
+				let previous = samples.at(0);
+				for (const current of samples.slice(1)) {
+					const d = Colour.deltaE00(previous, current);
 					assert.ok(
 						Number.isFinite(d) && d >= 0,
-						`ΔE00(${samples[i]}, ${samples[i + 1]}) = ${d}`,
+						`ΔE00(${previous}, ${current}) = ${d}`,
 					);
+					previous = current;
 				}
 			});
 
@@ -296,7 +305,7 @@ for (const artifact of ARTIFACTS) {
 						description:
 							"With a* = b* = 0 the chroma and hue terms vanish, leaving the closed form " +
 							"|L₂ − L₁| / S_L, with S_L = 1 + 0.015(L̄ − 50)² / √(20 + (L̄ − 50)²).",
-						links: ["sharma"],
+						links: [LINKS.sharma],
 					},
 					artifact,
 				);

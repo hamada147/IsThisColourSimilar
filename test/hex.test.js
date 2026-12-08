@@ -2,19 +2,25 @@
 
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
-const { ARTIFACTS, allure, classify } = require("./support/harness");
+const { ARTIFACTS, LINKS, allure, classify } = require("./support/harness");
 
 const EPIC = "Input parsing";
 const FEATURE = "hex2rgba";
 
 for (const artifact of ARTIFACTS) {
-	const { Colour } = artifact;
+	const Colour = artifact.Colour;
 
 	describe(`hex2rgba [${artifact.name}]`, () => {
 		const accepts = (story, cases, severity = "critical") =>
 			test(story, async () => {
 				await classify(
-					{ epic: EPIC, feature: FEATURE, story, severity, links: ["cssHex"] },
+					{
+						epic: EPIC,
+						feature: FEATURE,
+						story,
+						severity,
+						links: [LINKS.cssHex],
+					},
 					artifact,
 				);
 				for (const [input, expected] of cases) {
@@ -106,7 +112,7 @@ for (const artifact of ARTIFACTS) {
 					description:
 						"Only #RGB, #RGBA, #RRGGBB and #RRGGBBAA are valid. Any other length, " +
 						"non-hex character or stray whitespace must throw rather than produce a colour.",
-					links: ["cssHex"],
+					links: [LINKS.cssHex],
 				},
 				artifact,
 			);

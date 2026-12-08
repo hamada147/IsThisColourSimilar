@@ -3,10 +3,8 @@
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const path = require("node:path");
 const vm = require("node:vm");
 const {
-	ROOT,
 	ARTIFACTS,
 	allure,
 	classify,
@@ -29,10 +27,15 @@ const PUBLIC_API = [
 	"xyz2rgba",
 ];
 
-const publicStatics = (Colour) =>
-	Object.getOwnPropertyNames(Colour)
-		.filter((k) => typeof Colour[k] === "function")
-		.sort();
+/** The class's own static methods, as a Map of name → function. */
+const staticMethods = (Colour) =>
+	new Map(
+		Object.entries(Object.getOwnPropertyDescriptors(Colour))
+			.filter(([, descriptor]) => typeof descriptor.value === "function")
+			.map(([name, descriptor]) => [name, descriptor.value]),
+	);
+
+const publicStatics = (Colour) => [...staticMethods(Colour).keys()].sort();
 
 for (const artifact of ARTIFACTS) {
 	describe(`loading [${artifact.name}]`, () => {
@@ -69,9 +72,8 @@ for (const artifact of ARTIFACTS) {
 				},
 				artifact,
 			);
-			const source = fs.readFileSync(artifact.file, "utf8");
 			const context = vm.createContext({});
-			vm.runInContext(source, context, { filename: artifact.file });
+			vm.runInContext(artifact.source, context, { filename: artifact.file });
 			assert.equal(vm.runInContext("typeof module", context), "undefined");
 			assert.equal(vm.runInContext("typeof Colour", context), "function");
 			const d = vm.runInContext(
@@ -101,7 +103,7 @@ describe("published package", () => {
 				"and the outputs must be bit-for-bit identical (Object.is), so minification cannot " +
 				"silently change numerics.",
 		});
-		const [readable, minified] = ARTIFACTS.map((a) => a.Colour);
+		const [readable, minified] = ARTIFACTS.map((a) => staticMethods(a.Colour));
 		const rnd = seededRandom(99);
 		const byte = () => Math.floor(rnd() * 256);
 		const lab = () => [rnd() * 100, rnd() * 256 - 128, rnd() * 256 - 128];
@@ -128,10 +130,10 @@ describe("published package", () => {
 			await allure.step(method, () => {
 				for (let i = 0; i < 500; i++) {
 					const input = args();
-					const a = readable[method](...input);
-					const b = minified[method](...input);
+					const a = readable.get(method)(...input);
+					const b = minified.get(method)(...input);
 					const same = Array.isArray(a)
-						? a.length === b.length && a.every((v, j) => Object.is(v, b[j]))
+						? a.length === b.length && a.every((v, j) => Object.is(v, b.at(j)))
 						: Object.is(a, b);
 					assert.ok(
 						same,
@@ -152,7 +154,7 @@ describe("published package", () => {
 				"A stale or hand-edited Colours.d.ts would give TypeScript users methods that do " +
 				"not exist, or hide ones that do. Private members must not leak into the types.",
 		});
-		const dts = fs.readFileSync(path.join(ROOT, "Colours.d.ts"), "utf8");
+		const dts = fs.readFileSync(require.resolve("../Colours.d.ts"), "utf8");
 		const declared = [...dts.matchAll(/^\s*static (\w+)\(/gm)]
 			.map((m) => m[1])
 			.sort();
@@ -166,11 +168,18 @@ describe("published package", () => {
 			story: "Entry points resolve in the published tarball",
 			severity: "critical",
 		});
-		const pkg = JSON.parse(
-			fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
+		const pkg = require("../package.json");
+		// The entry points must be the very files this suite exercises: the
+		// harness loads Colours.js and the declarations test parses Colours.d.ts,
+		// so their existence is already proven; here we prove package.json
+		// points consumers at them.
+		assert.equal(pkg.main, "Colours.js", '"main" is the tested build');
+		assert.equal(
+			pkg.types,
+			"Colours.d.ts",
+			'"types" is the tested declarations',
 		);
 		for (const entry of [pkg.main, pkg.types]) {
-			assert.ok(fs.existsSync(path.join(ROOT, entry)), `${entry} exists`);
 			assert.ok(pkg.files.includes(entry), `${entry} is in "files"`);
 		}
 		for (const built of [

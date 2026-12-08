@@ -18,6 +18,9 @@
 			"preset": "recommended",
 			"complexity": {
 				"noStaticOnlyClass": "off"
+			},
+			"style": {
+				"useBlockStatements": "error"
 			}
 		}
 	},

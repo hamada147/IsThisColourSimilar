@@ -40,10 +40,15 @@ function ciede2000Reference(lab1, lab2) {
 	const dCp = C2p - C1p;
 	// Δh′ (all four cases)
 	let dhp;
-	if (C1p * C2p === 0) dhp = 0;
-	else if (Math.abs(h2p - h1p) <= 180) dhp = h2p - h1p;
-	else if (h2p - h1p > 180) dhp = h2p - h1p - 360;
-	else dhp = h2p - h1p + 360;
+	if (C1p * C2p === 0) {
+		dhp = 0;
+	} else if (Math.abs(h2p - h1p) <= 180) {
+		dhp = h2p - h1p;
+	} else if (h2p - h1p > 180) {
+		dhp = h2p - h1p - 360;
+	} else {
+		dhp = h2p - h1p + 360;
+	}
 	// ΔH′
 	const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dhp / 2) * deg);
 
@@ -52,10 +57,15 @@ function ciede2000Reference(lab1, lab2) {
 	const Cbarp = (C1p + C2p) / 2;
 	// h̄′ (all four cases)
 	let hbarp;
-	if (C1p * C2p === 0) hbarp = h1p + h2p;
-	else if (Math.abs(h1p - h2p) <= 180) hbarp = (h1p + h2p) / 2;
-	else if (h1p + h2p < 360) hbarp = (h1p + h2p + 360) / 2;
-	else hbarp = (h1p + h2p - 360) / 2;
+	if (C1p * C2p === 0) {
+		hbarp = h1p + h2p;
+	} else if (Math.abs(h1p - h2p) <= 180) {
+		hbarp = (h1p + h2p) / 2;
+	} else if (h1p + h2p < 360) {
+		hbarp = (h1p + h2p + 360) / 2;
+	} else {
+		hbarp = (h1p + h2p - 360) / 2;
+	}
 
 	// T
 	const T =

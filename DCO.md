@@ -15,7 +15,7 @@ git commit -s -m "fix(deltaE00): handle hue angle wrap-around"
 This appends a line to the commit message using your configured `user.name` and
 `user.email`:
 
-```
+```text
 Signed-off-by: Jane Doe <jane.doe@example.com>
 ```
 
@@ -58,7 +58,7 @@ git config core.hooksPath .githooks
 
 ## Developer Certificate of Origin, Version 1.1
 
-```
+```text
 Developer Certificate of Origin
 Version 1.1
 
@@ -94,3 +94,5 @@ By making a contribution to this project, I certify that:
     maintained indefinitely and may be redistributed consistent with
     this project or the open source license(s) involved.
 ```
+
+<!-- markdownlint-disable-file MD043 -- no fixed heading outline applies to this document -->

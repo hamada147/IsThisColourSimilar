@@ -14,7 +14,7 @@ end-of-life and will not be patched; upgrade to the latest release.
 
 **Do not open a public issue for security problems.**
 
-Report privately to **moussa.ahmed95@gmail.com**, with a subject line starting with
+Report privately to **<moussa.ahmed95@gmail.com>**, with a subject line starting with
 `[SECURITY] IsThisColourSimilar`.
 
 Please include:
@@ -73,3 +73,5 @@ Out of scope:
 * CycloneDX SBOMs (runtime and build toolchain) are generated and schema-validated on
   every push and pull request, and attached to every GitHub release.
 * Commits are cryptographically signed and carry a DCO sign-off (see [DCO.md](DCO.md)).
+
+<!-- markdownlint-disable-file MD043 -- no fixed heading outline applies to this document -->

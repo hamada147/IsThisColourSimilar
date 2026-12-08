@@ -4,6 +4,7 @@ const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const {
 	ARTIFACTS,
+	LINKS,
 	allure,
 	classify,
 	assertClose,
@@ -42,7 +43,7 @@ const srgbToLinear = (v) => {
 };
 
 for (const artifact of ARTIFACTS) {
-	const { Colour } = artifact;
+	const Colour = artifact.Colour;
 
 	describe(`colour-space conversions [${artifact.name}]`, () => {
 		describe("rgb2xyz", () => {
@@ -55,7 +56,7 @@ for (const artifact of ARTIFACTS) {
 						feature: FEATURE,
 						story: "Anchors: white → D65, black → 0",
 						severity: "blocker",
-						links: ["lindbloom"],
+						links: [LINKS.lindbloom],
 					},
 					artifact,
 				);
@@ -79,7 +80,7 @@ for (const artifact of ARTIFACTS) {
 							"below 0.04045 (byte ≤ 10) use the linear segment c / 12.92, and brighter " +
 							"values use ((c + 0.055) / 1.055)^2.4. Every byte value is checked, so both " +
 							"segments and the breakpoint are covered.",
-						links: ["srgb"],
+						links: [LINKS.srgb],
 					},
 					artifact,
 				);
@@ -102,8 +103,7 @@ for (const artifact of ARTIFACTS) {
 				for (const channel of [0, 1, 2]) {
 					let previous = -1;
 					for (let v = 0; v < 256; v++) {
-						const rgb = [0, 0, 0];
-						rgb[channel] = v;
+						const rgb = [0, 1, 2].map((c) => (c === channel ? v : 0));
 						const [, Y] = Colour.rgb2xyz(...rgb);
 						assert.ok(
 							Y > previous,
@@ -125,7 +125,7 @@ for (const artifact of ARTIFACTS) {
 						feature: FEATURE,
 						story: "Anchors: white → (100, 0, 0), black → (0, 0, 0)",
 						severity: "blocker",
-						links: ["xyzToLab"],
+						links: [LINKS.xyzToLab],
 					},
 					artifact,
 				);
@@ -153,7 +153,7 @@ for (const artifact of ARTIFACTS) {
 							"L* = κ·Y/Yn with κ = 24389/27. The library uses the classic rounded constants " +
 							"(ε = 0.008856, κ/116 = 7.787); 116 × 7.787 differs from the exact κ by 5 ppm, " +
 							"so agreement is checked to 1e-4 L* units.",
-						links: ["xyzToLab", "cie"],
+						links: [LINKS.xyzToLab, LINKS.cie],
 					},
 					artifact,
 				);
@@ -200,7 +200,7 @@ for (const artifact of ARTIFACTS) {
 							"the cube-root segment. The rounded CIE constants make the two segment " +
 							"thresholds differ by about 1e-7, which shows up as at most ~2e-4 Lab units " +
 							"near L* ≈ 8. That is far below any visible difference.",
-						links: ["labToXyz"],
+						links: [LINKS.labToXyz],
 					},
 					artifact,
 				);
@@ -229,7 +229,7 @@ for (const artifact of ARTIFACTS) {
 						feature: FEATURE,
 						story: "Dark lightness uses the CIE inverse linear segment",
 						severity: "normal",
-						links: ["labToXyz", "cie"],
+						links: [LINKS.labToXyz, LINKS.cie],
 					},
 					artifact,
 				);
@@ -277,11 +277,12 @@ for (const artifact of ARTIFACTS) {
 						rnd() * 200 - 50,
 						rnd() * 200 - 50,
 					);
-					for (const c of rgb)
+					for (const c of rgb) {
 						assert.ok(
 							Number.isInteger(c) && c >= 0 && c <= 255,
 							`channel ${c}`,
 						);
+					}
 				}
 			});
 
@@ -292,7 +293,7 @@ for (const artifact of ARTIFACTS) {
 						feature: FEATURE,
 						story: "Gamma encoding follows IEC 61966-2-1",
 						severity: "normal",
-						links: ["srgb"],
+						links: [LINKS.srgb],
 					},
 					artifact,
 				);
@@ -317,7 +318,7 @@ for (const artifact of ARTIFACTS) {
 							feature: FEATURE,
 							story: "sRGB reference colours match published L*a*b*",
 							severity: "blocker",
-							links: ["lindbloom", "xyzToLab"],
+							links: [LINKS.lindbloom, LINKS.xyzToLab],
 						},
 						artifact,
 					);
@@ -379,11 +380,12 @@ for (const artifact of ARTIFACTS) {
 						rnd() * 256 - 128,
 					);
 					assert.equal(out[3], 1, "alpha");
-					for (const c of out.slice(0, 3))
+					for (const c of out.slice(0, 3)) {
 						assert.ok(
 							Number.isInteger(c) && c >= 0 && c <= 255,
 							`channel ${c}`,
 						);
+					}
 				}
 			});
 
@@ -402,7 +404,9 @@ for (const artifact of ARTIFACTS) {
 					artifact,
 				);
 				const steps = [];
-				for (let v = 0; v < 255; v += 5) steps.push(v);
+				for (let v = 0; v < 255; v += 5) {
+					steps.push(v);
+				}
 				steps.push(255);
 				let checked = 0;
 				for (const r of steps) {

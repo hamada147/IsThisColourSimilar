@@ -506,3 +506,5 @@ because it is heard but because it had too many variables and I got lost many ti
 ## License
 
 Released under the [MIT License](./LICENSE) © 2018-2026 Ahmed Moussa.
+
+<!-- markdownlint-disable-file MD043 -- no fixed heading outline applies to this document -->

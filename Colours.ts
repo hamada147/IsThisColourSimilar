@@ -301,5 +301,9 @@ class Colour {
 // In a browser <script> tag `module` is undefined, so the global `Colour` binding
 // is used unchanged and this block is skipped. `@ts-expect-error` keeps the ambient
 // `module` reference out of the generated .d.ts (avoids clashing with @types/node).
+// (Each line that mentions `module` needs its own directive.)
 // @ts-expect-error
-if (typeof module !== "undefined" && module.exports) module.exports = Colour;
+if (typeof module !== "undefined" && module.exports) {
+	// @ts-expect-error
+	module.exports = Colour;
+}

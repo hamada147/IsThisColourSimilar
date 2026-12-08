@@ -66,3 +66,7 @@ Sharma, Wu & Dalal reference pairs to **all 34 passing**.
 - Updated dev toolchain: TypeScript `^7.0.2`, esbuild `^0.28.2`.
 - `package.json` metadata: correct `main`/`types`, `keywords`, `engines`,
   `files` allowlist.
+
+<!-- markdownlint-disable-file MD043 -- no fixed heading outline applies to this document -->
+<!-- Keep a Changelog repeats Added/Fixed/Changed under each version, so duplicate headings are only disallowed between siblings. -->
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->

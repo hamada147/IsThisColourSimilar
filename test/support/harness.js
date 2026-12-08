@@ -14,16 +14,26 @@
  * `node --test` they are no-ops, so `pnpm test` works without Allure.
  */
 
-const path = require("node:path");
+const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const allure = require("allure-js-commons");
 
-const ROOT = path.resolve(__dirname, "..", "..");
-
-const ARTIFACTS = ["Colours.js", "Colours.min.js"].map((name) => {
-	const file = path.join(ROOT, name);
-	return { name, file, Colour: require(file) };
-});
+// Each build is named with literal paths: the modules and their sources are
+// fixed files in this repository, never computed from input.
+const ARTIFACTS = [
+	{
+		name: "Colours.js",
+		file: require.resolve("../../Colours.js"),
+		source: fs.readFileSync(require.resolve("../../Colours.js"), "utf8"),
+		Colour: require("../../Colours.js"),
+	},
+	{
+		name: "Colours.min.js",
+		file: require.resolve("../../Colours.min.js"),
+		source: fs.readFileSync(require.resolve("../../Colours.min.js"), "utf8"),
+		Colour: require("../../Colours.min.js"),
+	},
+];
 
 const LINKS = {
 	sharma: {
@@ -65,7 +75,8 @@ const LINKS = {
  * @param {string} m.story      The behaviour this test pins down.
  * @param {"blocker"|"critical"|"normal"|"minor"|"trivial"} [m.severity]
  * @param {string} [m.description] Why the behaviour matters (Markdown).
- * @param {Array<keyof typeof LINKS>} [m.links] Reference documents.
+ * @param {Array<{url: string, name: string}>} [m.links] Reference documents
+ *   (entries of LINKS).
  * @param {{name: string}} [artifact] The build under test.
  */
 async function classify(m, artifact) {
@@ -73,11 +84,15 @@ async function classify(m, artifact) {
 	await allure.feature(m.feature);
 	await allure.story(m.story);
 	await allure.severity(m.severity ?? "normal");
-	if (m.description) await allure.description(m.description);
-	for (const key of m.links ?? []) {
-		await allure.link(LINKS[key].url, LINKS[key].name);
+	if (m.description) {
+		await allure.description(m.description);
 	}
-	if (artifact) await allure.parameter("build", artifact.name);
+	for (const { url, name } of m.links ?? []) {
+		await allure.link(url, name);
+	}
+	if (artifact) {
+		await allure.parameter("build", artifact.name);
+	}
 }
 
 /** Assert |actual - expected| <= tolerance with a readable failure message. */
@@ -92,7 +107,7 @@ function assertClose(actual, expected, tolerance, what = "value") {
 function assertTupleClose(actual, expected, tolerance, labels) {
 	assert.equal(actual.length, expected.length, "tuple length");
 	actual.forEach((v, i) => {
-		assertClose(v, expected[i], tolerance, labels?.[i] ?? `[${i}]`);
+		assertClose(v, expected.at(i), tolerance, labels?.at(i) ?? `[${i}]`);
 	});
 }
 
@@ -112,8 +127,8 @@ function seededRandom(seed) {
 }
 
 module.exports = {
-	ROOT,
 	ARTIFACTS,
+	LINKS,
 	allure,
 	classify,
 	assertClose,
