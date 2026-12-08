@@ -120,9 +120,13 @@ Traditional color difference metrics like RGB Euclidean distance don't match hum
 ```shell
 git clone https://github.com/hamada147/IsThisColourSimilar.git
 cd IsThisColourSimilar
-npm install
-npm run build
+pnpm install
+pnpm run build
 ```
+
+Development uses Node.js 26 (see `.nvmrc`) and pnpm (the exact version is pinned in
+`package.json`'s `packageManager` field; with pnpm installed, it switches to that version
+automatically).
 
 ### Testing
 
@@ -131,10 +135,10 @@ Sharma, Wu & Dalal (the CIEDE2000 implementation-notes paper), plus the colour-s
 conversions — run against both the readable and minified builds.
 
 ```shell
-npm test              # build + run the full suite (node:test, zero runtime deps)
-npm run coverage      # same, with c8 line/branch coverage in ./coverage
-npm run test:ci       # coverage + JUnit results for Allure (./allure-results)
-npm run report        # generate the Allure report into ./allure-report (needs Java)
+pnpm test             # build + run the full suite (node:test, zero runtime deps)
+pnpm run coverage     # same, with c8 line/branch coverage in ./coverage
+pnpm run test:ci      # coverage + JUnit results for Allure (./allure-results)
+pnpm run report       # generate the Allure report into ./allure-report (needs Java)
 ```
 
 CI (GitHub Actions) runs the suite with coverage and publishes the coverage and

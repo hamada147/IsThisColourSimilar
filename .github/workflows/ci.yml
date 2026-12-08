@@ -14,11 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Installs the pnpm version pinned in package.json's "packageManager".
+      # Must run before setup-node so its pnpm store cache can find pnpm.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 24
-          cache: npm
+          node-version-file: .nvmrc
+          cache: pnpm
 
       # Allure's CLI (allure-commandline) is a Java application.
       - name: Set up Java (for Allure report)
@@ -28,20 +33,20 @@ jobs:
           java-version: 25
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Lint & format check (Biome)
-        run: npm run lint
+        run: pnpm run lint
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       - name: Run tests with coverage + JUnit results
-        run: npm run test:ci
+        run: pnpm run test:ci
 
       - name: Generate Allure report
         if: always()
-        run: npm run report
+        run: pnpm run report
 
       - name: Upload coverage report
         if: always()

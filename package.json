@@ -6,18 +6,18 @@
   "types": "Colours.d.ts",
   "scripts": {
     "build": "tsc && esbuild Colours.js --minify --keep-names --outfile=Colours.min.js --sourcemap",
-    "pretest": "npm run build",
+    "pretest": "pnpm run build",
     "test": "node --test",
-    "pretest:ci": "npm run build",
+    "pretest:ci": "pnpm run build",
     "test:ci": "mkdir -p allure-results && c8 node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=allure-results/junit.xml",
-    "precoverage": "npm run build",
+    "precoverage": "pnpm run build",
     "coverage": "c8 node --test",
     "report": "allure generate allure-results --clean -o allure-report",
     "report:open": "allure open allure-report",
     "lint": "biome check",
     "lint:fix": "biome check --write",
     "format": "biome format --write",
-    "prepublishOnly": "npm run lint && npm test"
+    "prepublishOnly": "pnpm run lint && pnpm test"
   },
   "repository": {
     "type": "git",
@@ -42,6 +42,7 @@
   "engines": {
     "node": ">=18"
   },
+  "packageManager": "pnpm@12.26.0",
   "files": [
     "Colours.js",
     "Colours.js.map",
@@ -58,16 +59,10 @@
   },
   "homepage": "https://github.com/hamada147/IsThisColourSimilar#readme",
   "devDependencies": {
-    "@biomejs/biome": "^2.5.13",
-    "allure-commandline": "^2.43.0",
+    "@biomejs/biome": "^2.6.10",
+    "allure-commandline": "^2.46.2",
     "c8": "^12.0.0",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
-  },
-  "overrides": {
-    "test-exclude": {
-      "glob": "^14.0.6",
-      "minimatch": "^11.0.8"
-    }
   }
 }

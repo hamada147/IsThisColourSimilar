@@ -1,0 +1,13 @@
+# pnpm settings (this is a single-package repo, not a monorepo).
+
+# test-exclude@8 (pulled in by c8) still pins glob ^13 / minimatch ^10, every
+# version of which is affected by GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c,
+# GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4.
+# Drop these once test-exclude accepts the patched majors.
+overrides:
+  test-exclude>glob: ^14.0.6
+  test-exclude>minimatch: ^11.0.8
+
+# Only these dependencies may run install (build) scripts.
+allowBuilds:
+  esbuild: true

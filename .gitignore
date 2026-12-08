@@ -37,5 +37,5 @@ allure-report/
 Thumbs.db
 
 # NOTE: the compiled library (Colours.js, Colours.min.js, *.d.ts, *.map) and
-# package-lock.json are intentionally committed — the build artifacts are served
+# pnpm-lock.yaml are intentionally committed — the build artifacts are served
 # directly over jsDelivr and the lockfile pins the toolchain for reproducible builds.
