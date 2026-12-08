@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+#
+# commit-msg — enforce Conventional Commits and a valid DCO sign-off.
+#
+# Installed via: git config core.hooksPath .githooks
+# Bypass (discouraged, CI will still reject): git commit --no-verify
+#
+set -euo pipefail
+
+MSG_FILE="$1"
+MAX_HEADER=160
+
+TYPES='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+HEADER_RE="^(${TYPES})(\([a-zA-Z0-9 ._/-]+\))?!?: .+"
+
+red()  { printf '\033[31m%s\033[0m\n' "$*" >&2; }
+dim()  { printf '\033[2m%s\033[0m\n'  "$*" >&2; }
+
+# Strip comments and trailing blank lines, then take the first line as the header.
+BODY="$(grep -v '^#' "$MSG_FILE" || true)"
+HEADER="$(printf '%s\n' "$BODY" | sed '/^[[:space:]]*$/d' | head -n 1)"
+
+# ---------------------------------------------------------------------------
+# Exemptions: git-generated messages we do not control or that get rewritten.
+# ---------------------------------------------------------------------------
+case "$HEADER" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*|"amend! "*)
+    exit 0
+    ;;
+esac
+if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then
+  exit 0
+fi
+
+if [ -z "$HEADER" ]; then
+  red "✖ Empty commit message."
+  exit 1
+fi
+
+FAILED=0
+
+# ---------------------------------------------------------------------------
+# 1. Conventional Commits
+# ---------------------------------------------------------------------------
+# Here-string, not a pipe: under pipefail, `grep -q` exiting early can SIGPIPE
+# the writer and fail the pipeline even on a match (ShellCheck SC2337).
+if ! grep -Eq "$HEADER_RE" <<<"$HEADER"; then
+  red "✖ Commit header is not a valid Conventional Commit."
+  dim "    got: $HEADER"
+  dim ""
+  dim "  Expected: <type>[(scope)][!]: <subject>"
+  dim "  Types:    ${TYPES//|/, }"
+  dim ""
+  dim "  Examples:"
+  dim "    feat(hex): accept CSS 4-digit #RGBA shorthand"
+  dim "    fix(deltaE00): wrap the mean hue into [0, 360)"
+  dim "    refactor(api)!: rename adjustLightness to scaleLightness"
+  dim ""
+  dim "  https://www.conventionalcommits.org/en/v1.0.0/"
+  FAILED=1
+fi
+
+if [ "${#HEADER}" -gt "$MAX_HEADER" ]; then
+  red "✖ Commit header is ${#HEADER} characters; the limit is ${MAX_HEADER}."
+  dim "  Move the detail into the commit body."
+  FAILED=1
+fi
+
+# A subject ending in a period, or starting with a capital, is a style smell but
+# not worth blocking a commit over — warn only.
+SUBJECT="${HEADER#*: }"
+case "$SUBJECT" in
+  *.) dim "⚠ Subject ends with a period; Conventional Commits convention is to omit it." ;;
+esac
+
+# ---------------------------------------------------------------------------
+# 2. DCO sign-off, matching the commit author
+# ---------------------------------------------------------------------------
+IDENT="$(git var GIT_AUTHOR_IDENT)"
+AUTHOR_NAME="${IDENT%% <*}"
+AUTHOR_EMAIL="${IDENT#*<}"; AUTHOR_EMAIL="${AUTHOR_EMAIL%%>*}"
+EXPECTED="Signed-off-by: ${AUTHOR_NAME} <${AUTHOR_EMAIL}>"
+
+if ! grep -Eq '^Signed-off-by: .+ <[^@[:space:]]+@[^@[:space:]]+>[[:space:]]*$' "$MSG_FILE"; then
+  red "✖ Missing DCO sign-off."
+  dim "  Commit with -s, or amend: git commit --amend -s --no-edit"
+  dim "  Expected trailer: ${EXPECTED}"
+  FAILED=1
+elif ! grep -Fqx "$EXPECTED" "$MSG_FILE"; then
+  red "✖ Sign-off does not match the commit author."
+  dim "  author:   ${AUTHOR_NAME} <${AUTHOR_EMAIL}>"
+  dim "  sign-off: $(grep -E '^Signed-off-by:' "$MSG_FILE" | head -n 1)"
+  dim "  See DCO.md."
+  FAILED=1
+fi
+
+exit "$FAILED"

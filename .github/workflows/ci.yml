@@ -9,6 +9,21 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Lint (shell scripts & workflows)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # ShellCheck is preinstalled on GitHub's Ubuntu runners.
+      - name: ShellCheck (git hooks & compliance scripts)
+        run: shellcheck --version && shellcheck .githooks/* scripts/compliance/*.sh
+
+      - name: actionlint (GitHub workflows)
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -41,8 +56,19 @@ jobs:
       - name: Build
         run: pnpm run build
 
-      - name: Run tests with coverage + JUnit results
-        run: pnpm run test:ci
+      # The compiled library is committed (jsDelivr serves it straight from the
+      # repository), so it must match a fresh build of Colours.ts.
+      - name: Check committed build output is up to date
+        run: |
+          git diff --exit-code -- Colours.js Colours.min.js Colours.d.ts '*.map' \
+            || { echo "::error::Committed build output is stale. Run 'pnpm run build' and commit the result."; exit 1; }
+
+      # Coverage thresholds (100%) are enforced by .c8rc.json.
+      - name: Run tests with coverage + Allure results
+        run: |
+          ALLURE_NODE_TEST_CONFIG="$(node -p 'JSON.stringify({environmentInfo: {"Node.js": process.version, "OS": process.platform + " " + process.arch, "Commit": process.env.GITHUB_SHA}})')"
+          export ALLURE_NODE_TEST_CONFIG
+          pnpm run test:ci
 
       - name: Generate Allure report
         if: always()

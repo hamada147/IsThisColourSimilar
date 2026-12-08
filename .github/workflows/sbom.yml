@@ -1,0 +1,96 @@
+name: SBOM
+
+# Generates CycloneDX SBOMs (runtime + build toolchain), validates them against
+# the CycloneDX schema and checks their content, publishes them as a build
+# artifact, and attaches them to GitHub releases.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Bump deliberately; the digest is GitHub's recorded SHA-256 for the asset.
+  CYCLONEDX_CLI_VERSION: v0.33.1
+  CYCLONEDX_CLI_SHA256: bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746
+
+jobs:
+  sbom:
+    name: Generate & validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install cyclonedx-cli
+        run: |
+          curl -sSfL -o /usr/local/bin/cyclonedx-cli \
+            "https://github.com/CycloneDX/cyclonedx-cli/releases/download/${CYCLONEDX_CLI_VERSION}/cyclonedx-linux-x64"
+          echo "${CYCLONEDX_CLI_SHA256}  /usr/local/bin/cyclonedx-cli" | sha256sum -c -
+          chmod +x /usr/local/bin/cyclonedx-cli
+          cyclonedx-cli --version
+
+      - name: Generate SBOMs
+        run: ./scripts/compliance/generate-sbom.sh
+
+      - name: Validate SBOMs
+        env:
+          SBOM_VALIDATE_STRICT: "1"
+        run: ./scripts/compliance/validate-sbom.sh
+
+      - name: Summarise
+        run: |
+          {
+            echo "### SBOM"
+            echo ""
+            echo "| File | Components |"
+            echo "| ---- | ---------- |"
+            for f in sbom/*.cdx.json; do
+              n=$(node -p "(require('./$f').components ?? []).length")
+              echo "| \`$f\` | $n |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: sbom/*.cdx.json
+          if-no-files-found: error
+          retention-days: 90
+
+  attach:
+    name: Attach to release
+    if: github.event_name == 'release'
+    needs: sbom
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only this job may modify the release
+    steps:
+      - name: Download SBOM artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: sbom
+          path: sbom
+
+      - name: Attach SBOMs to the release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: sbom/*.cdx.json

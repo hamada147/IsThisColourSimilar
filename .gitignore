@@ -18,6 +18,9 @@ pnpm-debug.log*
 coverage/
 .nyc_output/
 
+# Generated SBOMs (produced and validated in CI)
+/sbom/
+
 # Allure report output
 allure-results/
 allure-report/

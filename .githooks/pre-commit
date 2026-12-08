@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+#
+# pre-commit — refuse to create unsigned commits.
+#
+# A hook cannot inspect a signature that does not exist yet, so this checks that
+# signing is *configured* before the commit is written. CI verifies the actual
+# signatures afterwards.
+#
+set -euo pipefail
+
+red() { printf '\033[31m%s\033[0m\n' "$*" >&2; }
+dim() { printf '\033[2m%s\033[0m\n'  "$*" >&2; }
+
+GPGSIGN="$(git config --get commit.gpgsign || echo false)"
+SIGNKEY="$(git config --get user.signingkey || echo '')"
+FORMAT="$(git config --get gpg.format || echo openpgp)"
+
+if [ "$GPGSIGN" != "true" ]; then
+  red "✖ Commit signing is not enabled for this repository."
+  dim ""
+  dim "  SSH signing (simplest — reuses your existing SSH key):"
+  dim "    git config user.signingkey ~/.ssh/id_ed25519.pub"
+  dim "    git config gpg.format ssh"
+  dim "    git config commit.gpgsign true"
+  dim ""
+  dim "  GPG signing:"
+  dim "    git config user.signingkey <KEY-ID>"
+  dim "    git config commit.gpgsign true"
+  dim ""
+  dim "  Then upload the public key to GitHub as a *signing* key so commits show"
+  dim "  as Verified: https://github.com/settings/keys"
+  exit 1
+fi
+
+if [ -z "$SIGNKEY" ] && [ "$FORMAT" = "ssh" ]; then
+  red "✖ gpg.format is 'ssh' but user.signingkey is not set."
+  dim "    git config user.signingkey ~/.ssh/id_ed25519.pub"
+  exit 1
+fi
+
+exit 0
