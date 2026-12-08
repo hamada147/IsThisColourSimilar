@@ -173,11 +173,15 @@ describe("published package", () => {
 		// harness loads Colours.js and the declarations test parses Colours.d.ts,
 		// so their existence is already proven; here we prove package.json
 		// points consumers at them.
-		assert.equal(pkg.main, "Colours.js", '"main" is the tested build');
+		assert.equal(
+			pkg.main,
+			"Colours.js",
+			"package.json main is the tested build",
+		);
 		assert.equal(
 			pkg.types,
 			"Colours.d.ts",
-			'"types" is the tested declarations',
+			"package.json types is the tested declarations",
 		);
 		for (const entry of [pkg.main, pkg.types]) {
 			assert.ok(pkg.files.includes(entry), `${entry} is in "files"`);
