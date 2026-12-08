@@ -26,6 +26,10 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    env:
+      # "true"/"false" only, never the token itself. Secrets are not available to
+      # pull requests from forks or Dependabot, so the upload is skipped there.
+      HAS_CODACY_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -69,6 +73,15 @@ jobs:
           ALLURE_NODE_TEST_CONFIG="$(node -p 'JSON.stringify({environmentInfo: {"Node.js": process.version, "OS": process.platform + " " + process.arch, "Commit": process.env.GITHUB_SHA}})')"
           export ALLURE_NODE_TEST_CONFIG
           pnpm run test:ci
+
+      # Codacy cannot measure coverage itself: it shows what CI uploads. c8
+      # writes coverage/lcov.info (source-mapped to Colours.ts) during test:ci.
+      - name: Upload coverage to Codacy
+        if: env.HAS_CODACY_TOKEN == 'true'
+        uses: codacy/codacy-coverage-reporter-action@v1
+        with:
+          project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
+          coverage-reports: coverage/lcov.info
 
       - name: Generate Allure report
         if: always()
