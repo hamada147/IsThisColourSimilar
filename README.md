@@ -111,7 +111,11 @@ Traditional color difference metrics like RGB Euclidean distance don't match hum
 - Weighted for color region differences
 - Industry standard for color-critical applications
 
-![CIEDE2000 Equation](./formula-cie00.png)
+```math
+\Delta E_{00}^{*} = \sqrt{\left(\frac{\Delta L'}{k_L S_L}\right)^{2} + \left(\frac{\Delta C'}{k_C S_C}\right)^{2} + \left(\frac{\Delta H'}{k_H S_H}\right)^{2} + R_T \, \frac{\Delta C'}{k_C S_C} \, \frac{\Delta H'}{k_H S_H}}
+```
+
+The full definition of every term is in [Delta E 2000](#delta-e-2000-one-used-in-this-library) below.
 
 ## Development
 
@@ -491,7 +495,25 @@ is the distance betweent he two colours in 3D space and it is pretty much the Eu
 In 1994, the original Delta E formula was improved. The new formula would take into account certain weighting factors
 for each lightness, chroma, and hue value.
 
-![alt formula-cie94](./formula-cie94.png)
+```math
+\Delta E_{94}^{*} = \sqrt{\left(\frac{\Delta L^{*}}{k_L S_L}\right)^{2} + \left(\frac{\Delta C_{ab}^{*}}{k_C S_C}\right)^{2} + \left(\frac{\Delta H_{ab}^{*}}{k_H S_H}\right)^{2}}
+```
+
+where
+
+```math
+\begin{aligned}
+\Delta L^{*} &= L_1^{*} - L_2^{*} \\
+C_1^{*} &= \sqrt{{a_1^{*}}^{2} + {b_1^{*}}^{2}}, \qquad C_2^{*} = \sqrt{{a_2^{*}}^{2} + {b_2^{*}}^{2}} \\
+\Delta C_{ab}^{*} &= C_1^{*} - C_2^{*} \\
+\Delta H_{ab}^{*} &= \sqrt{{\Delta E_{ab}^{*}}^{2} - {\Delta L^{*}}^{2} - {\Delta C_{ab}^{*}}^{2}} = \sqrt{{\Delta a^{*}}^{2} + {\Delta b^{*}}^{2} - {\Delta C_{ab}^{*}}^{2}} \\
+\Delta a^{*} &= a_1^{*} - a_2^{*}, \qquad \Delta b^{*} = b_1^{*} - b_2^{*} \\
+S_L &= 1, \qquad S_C = 1 + K_1 C_1^{*}, \qquad S_H = 1 + K_2 C_1^{*}
+\end{aligned}
+```
+
+with $K_1 = 0.045$, $K_2 = 0.015$ and $k_L = 1$ for graphic arts ($K_1 = 0.048$,
+$K_2 = 0.014$ and $k_L = 2$ for textiles), and $k_C = k_H = 1$.
 
 Days of normal mathmatical equation has long passed.
 
@@ -501,7 +523,60 @@ The CIE organization decided to fix the lightness inaccuracies by introducing dE
 yet most accurate, CIE color difference algorithm available. And let me tell you. It was a pain to implement. Not
 because it is heard but because it had too many variables and I got lost many times trying to implemen it
 
-![alt formula-cie2000](./formula-cie00.png)
+```math
+\Delta E_{00}^{*} = \sqrt{\left(\frac{\Delta L'}{k_L S_L}\right)^{2} + \left(\frac{\Delta C'}{k_C S_C}\right)^{2} + \left(\frac{\Delta H'}{k_H S_H}\right)^{2} + R_T \, \frac{\Delta C'}{k_C S_C} \, \frac{\Delta H'}{k_H S_H}}
+```
+
+with $k_L = k_C = k_H = 1$ under reference conditions, and, for $i = 1, 2$:
+
+```math
+\begin{aligned}
+\Delta L' &= L_2^{*} - L_1^{*}, \qquad \bar{L} = \frac{L_1^{*} + L_2^{*}}{2} \\
+C_i^{*} &= \sqrt{{a_i^{*}}^{2} + {b_i^{*}}^{2}}, \qquad \bar{C} = \frac{C_1^{*} + C_2^{*}}{2} \\
+a_i' &= a_i^{*} + \frac{a_i^{*}}{2}\left(1 - \sqrt{\frac{\bar{C}^{7}}{\bar{C}^{7} + 25^{7}}}\right) \\
+C_i' &= \sqrt{{a_i'}^{2} + {b_i^{*}}^{2}}, \qquad \bar{C}' = \frac{C_1' + C_2'}{2}, \qquad \Delta C' = C_2' - C_1' \\
+h_i' &= \operatorname{atan2}\left(b_i^{*}, a_i'\right) \bmod 360^{\circ} \qquad (h_i' = 0 \text{ when } a_i' = b_i^{*} = 0)
+\end{aligned}
+```
+
+The hue difference and the mean hue each depend on how far apart the two hues are on the colour wheel:
+
+```math
+\Delta h' =
+\begin{cases}
+0 & C_1' C_2' = 0 \\
+h_2' - h_1' & \left|h_1' - h_2'\right| \le 180^{\circ} \\
+h_2' - h_1' + 360^{\circ} & \left|h_1' - h_2'\right| > 180^{\circ},\ h_2' \le h_1' \\
+h_2' - h_1' - 360^{\circ} & \left|h_1' - h_2'\right| > 180^{\circ},\ h_2' > h_1'
+\end{cases}
+\qquad
+\Delta H' = 2\sqrt{C_1' C_2'}\,\sin\left(\frac{\Delta h'}{2}\right)
+```
+
+```math
+\bar{H}' =
+\begin{cases}
+h_1' + h_2' & C_1' C_2' = 0 \\
+\left(h_1' + h_2'\right)/2 & \left|h_1' - h_2'\right| \le 180^{\circ} \\
+\left(h_1' + h_2' + 360^{\circ}\right)/2 & \left|h_1' - h_2'\right| > 180^{\circ},\ h_1' + h_2' < 360^{\circ} \\
+\left(h_1' + h_2' - 360^{\circ}\right)/2 & \left|h_1' - h_2'\right| > 180^{\circ},\ h_1' + h_2' \ge 360^{\circ}
+\end{cases}
+```
+
+Finally, the weighting functions and the rotation term:
+
+```math
+\begin{aligned}
+T &= 1 - 0.17\cos\left(\bar{H}' - 30^{\circ}\right) + 0.24\cos\left(2\bar{H}'\right) + 0.32\cos\left(3\bar{H}' + 6^{\circ}\right) - 0.20\cos\left(4\bar{H}' - 63^{\circ}\right) \\
+S_L &= 1 + \frac{0.015\left(\bar{L} - 50\right)^{2}}{\sqrt{20 + \left(\bar{L} - 50\right)^{2}}}, \qquad S_C = 1 + 0.045\,\bar{C}', \qquad S_H = 1 + 0.015\,\bar{C}'\,T \\
+R_T &= -2\sqrt{\frac{\bar{C}'^{7}}{\bar{C}'^{7} + 25^{7}}}\,\sin\left[60^{\circ} \cdot \exp\left(-\left[\frac{\bar{H}' - 275^{\circ}}{25^{\circ}}\right]^{2}\right)\right]
+\end{aligned}
+```
+
+The last case of $\bar{H}'$ (subtracting $360^{\circ}$ when the hues wrap and sum to
+$360^{\circ}$ or more) is easy to miss, and many published versions, including the
+image this README used to show, leave it out. The official test pairs never exercise
+it, but this library's test suite does.
 
 ## License
 
