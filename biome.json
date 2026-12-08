@@ -6,7 +6,7 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["Colours.ts"]
+		"includes": ["Colours.ts", "test/**/*.js"]
 	},
 	"formatter": {
 		"enabled": true,

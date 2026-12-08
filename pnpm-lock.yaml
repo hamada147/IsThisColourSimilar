@@ -195,6 +195,12 @@ importers:
       allure-commandline:
         specifier: ^2.46.2
         version: 2.46.2
+      allure-js-commons:
+        specifier: 3.16.0
+        version: 3.16.0
+      allure-node-test:
+        specifier: 3.16.0
+        version: 3.16.0
       c8:
         specifier: ^12.0.0
         version: 12.0.0
@@ -580,6 +586,17 @@ packages:
     resolution: {integrity: sha512-kzC9ZpKihGwRPOZoJNNxoXUouGShDsC+IH646fMLfdLL3cLHJDw4nvjIyces1+7tnIL2noCTz268IA70QNm/7g==}
     hasBin: true
 
+  allure-js-commons@3.16.0:
+    resolution: {integrity: sha512-lnH+PBoz8CadNrgkQWGnz4h758kLbSg2q/rqtb1tx79BblScKiTXSXji7jr0aJzDg1sMwYM4QKfskba8Q2g7iQ==}
+    peerDependencies:
+      allure-playwright: 3.16.0
+    peerDependenciesMeta:
+      allure-playwright:
+        optional: true
+
+  allure-node-test@3.16.0:
+    resolution: {integrity: sha512-+IfMTEUz/tRwNhs2LHreO3hkQrzMZmL2/R24DCEVGOp8ISXWz2+/to9wQn95eOsYDwrjN69qrgzkAQXN85cZRg==}
+
   ansi-regex@6.6.0:
     resolution: {integrity: sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==}
     engines: {node: '>=12'}
@@ -606,6 +623,9 @@ packages:
       monocart-coverage-reports:
         optional: true
 
+  charenc@0.0.2:
+    resolution: {integrity: sha512-yrLQ/yVUFXkzg7EDQsPieE/53+0RlaWTs+wBrvW36cyilJ2SaDWfl4Yj7MtLTXleV9uEKefbAGUPv2/iWSooRA==}
+
   cliui@9.0.1:
     resolution: {integrity: sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==}
     engines: {node: '>=20'}
@@ -616,6 +636,9 @@ packages:
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
+
+  crypt@0.0.2:
+    resolution: {integrity: sha512-mCxBlsHFYh9C+HVpiEacem8FEBnMXgU9gy4zmNC+SXAZNB/1idgp/aulFJ4FgCi7GPEVbfyng092GqL2k2rmow==}
 
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
@@ -656,6 +679,9 @@ packages:
   html-escaper@2.0.2:
     resolution: {integrity: sha512-H2iMtd0I4Mt5eYiapRdIDjp+XzelXQ0tFE4JS7YFwFevXXMmOp9myNrUvCg0D6ws8iqkRPBfKHgbwig1SmlLfg==}
 
+  is-buffer@1.1.6:
+    resolution: {integrity: sha512-NcdALwpXkTm5Zvvbk7owOUSvVvBKDgKP5/ewfXEznmQFfs4ZRmanOeKBTjRVjka3QFoN6XJ+9F3USqfHqTaU5w==}
+
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
@@ -682,6 +708,9 @@ packages:
   make-dir@4.0.0:
     resolution: {integrity: sha512-hXdUTZYIVOt1Ex//jAQi+wTZZpUpwBj/0QsOzqegb3rGMMeJiSEu5xLHnYfBrRV4RH2+OCSOO95Is/7x1WJ4bw==}
     engines: {node: '>=10'}
+
+  md5@2.3.0:
+    resolution: {integrity: sha512-T1GITYmFaKuO91vxyoQMFETst+O71VUPEU3ze5GNzDm0OWdP8v1ziTaAEPUr/3kLsY3Sftgz242A1SetQiDL7g==}
 
   minimatch@11.0.10:
     resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
@@ -988,6 +1017,16 @@ snapshots:
 
   allure-commandline@2.46.2: {}
 
+  allure-js-commons@3.16.0:
+    dependencies:
+      md5: 2.3.0
+
+  allure-node-test@3.16.0:
+    dependencies:
+      allure-js-commons: 3.16.0
+    transitivePeerDependencies:
+      - allure-playwright
+
   ansi-regex@6.6.0: {}
 
   ansi-styles@6.2.3: {}
@@ -1012,6 +1051,8 @@ snapshots:
       yargs: 18.2.0
       yargs-parser: 21.1.1
 
+  charenc@0.0.2: {}
+
   cliui@9.0.1:
     dependencies:
       string-width: 7.2.0
@@ -1025,6 +1066,8 @@ snapshots:
       path-key: 3.1.1
       shebang-command: 2.0.0
       which: 2.0.2
+
+  crypt@0.0.2: {}
 
   emoji-regex@10.6.0: {}
 
@@ -1083,6 +1126,8 @@ snapshots:
 
   html-escaper@2.0.2: {}
 
+  is-buffer@1.1.6: {}
+
   isexe@2.0.0: {}
 
   istanbul-lib-coverage@3.2.2: {}
@@ -1107,6 +1152,12 @@ snapshots:
   make-dir@4.0.0:
     dependencies:
       semver: 7.8.6
+
+  md5@2.3.0:
+    dependencies:
+      charenc: 0.0.2
+      crypt: 0.0.2
+      is-buffer: 1.1.6
 
   minimatch@11.0.10:
     dependencies:

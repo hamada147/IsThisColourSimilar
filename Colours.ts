@@ -241,9 +241,15 @@ class Colour {
 		const avgLp = (L1 + L2) / 2;
 		const avgCp = (C1p + C2p) / 2;
 
+		// Mean hue h̄′ (Sharma et al.). When the hues are more than 180° apart the
+		// average must wrap back into [0°, 360°): adding 180° is only right while
+		// h1′ + h2′ < 360°; otherwise subtract 180°. T is periodic and would not
+		// notice, but the Δθ rotation term below is a Gaussian centred on 275°,
+		// so an unwrapped h̄′ (e.g. 360.5° instead of 0.5°) skews the result.
+		// (When either chroma is 0, ΔH′ is 0 and h̄′ no longer affects ΔE00.)
 		let avghp = (h1p + h2p) / 2;
 		if (Math.abs(h1p - h2p) > 180) {
-			avghp += 180;
+			avghp += h1p + h2p < 360 ? 180 : -180;
 		}
 
 		const T =

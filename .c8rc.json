@@ -1,7 +1,23 @@
 {
-  "include": ["Colours.js", "Colours.ts"],
-  "exclude": ["Colours.min.js", "test/**", "**/*.d.ts"],
-  "reporter": ["text", "lcov", "html"],
+  "include": [
+    "Colours.js",
+    "Colours.ts"
+  ],
+  "exclude": [
+    "Colours.min.js",
+    "test/**",
+    "**/*.d.ts"
+  ],
+  "reporter": [
+    "text",
+    "lcov",
+    "html"
+  ],
   "reports-dir": "coverage",
-  "all": true
+  "all": true,
+  "check-coverage": true,
+  "lines": 100,
+  "branches": 100,
+  "functions": 100,
+  "statements": 100
 }
