@@ -70,4 +70,6 @@ Out of scope:
 * The development toolchain is pinned by `pnpm-lock.yaml` and installed in CI with
   `--frozen-lockfile`.
 * Dependency advisories are monitored with Dependabot and `pnpm audit`.
+* CycloneDX SBOMs (runtime and build toolchain) are generated and schema-validated on
+  every push and pull request, and attached to every GitHub release.
 * Commits are cryptographically signed and carry a DCO sign-off (see [DCO.md](DCO.md)).

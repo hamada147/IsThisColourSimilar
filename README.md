@@ -130,19 +130,64 @@ automatically).
 
 ### Testing
 
-The test suite validates `deltaE00` against **all 34 official reference pairs** from
-Sharma, Wu & Dalal (the CIEDE2000 implementation-notes paper), plus the colour-space
-conversions — run against both the readable and minified builds.
+The suite (`test/*.test.js`, Node's built-in `node:test`) runs every check against
+**both** shipped builds, `Colours.js` and the minified `Colours.min.js`. It verifies
+behaviour against independent references, not just the code paths:
+
+- **CIEDE2000**: all 34 official pairs from Sharma, Wu & Dalal, a differential test
+  against an independent, step-by-step transcription of the paper
+  (`test/support/ciede2000-reference.js`) on 20,000 random pairs, and the metric
+  properties (identity, symmetry, non-negativity, the neutral-grey closed form).
+- **Conversions**: published sRGB/D65 L\*a\*b\* values, the D65 white point, both
+  segments of the sRGB transfer function and of the CIE L\* function, gamut
+  clamping, and an exact RGB → Lab → RGB round trip across the sRGB cube.
+- **Input parsing**: every hex form (`#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`) and the
+  malformed inputs that must be rejected.
+- **Distribution**: `require()` and plain `<script>` loading, bit-for-bit parity
+  between the minified and readable builds, and `Colours.d.ts` in sync with the runtime.
+
+Coverage is enforced at **100%** (statements, branches, functions, lines) by
+`.c8rc.json`; the run fails below that.
 
 ```shell
-pnpm test             # build + run the full suite (node:test, zero runtime deps)
-pnpm run coverage     # same, with c8 line/branch coverage in ./coverage
-pnpm run test:ci      # coverage + JUnit results for Allure (./allure-results)
+pnpm test             # build + run the full suite
+pnpm run coverage     # same, with c8 coverage in ./coverage (fails below 100%)
+pnpm run test:ci      # coverage + Allure results in ./allure-results (Node.js 26.1+)
 pnpm run report       # generate the Allure report into ./allure-report (needs Java)
+pnpm run report:open  # open it in a browser
 ```
 
-CI (GitHub Actions) runs the suite with coverage and publishes the coverage and
-Allure reports as build artifacts on every push and pull request.
+Each test is classified for Allure (epic → feature → story, severity, reference
+links, and the build it ran against as a parameter), so the report's **Behaviors**
+view reads as a specification of the library.
+
+CI (GitHub Actions) lints, rebuilds and checks that the committed build output is up
+to date, runs the suite with coverage, and publishes the coverage and Allure reports
+as build artifacts on every push and pull request.
+
+### Git hooks
+
+The repository ships hooks in `.githooks/` that enforce Conventional Commits, add and
+check the DCO sign-off, and require commit signing to be configured. Enable them
+once after cloning:
+
+```shell
+git config core.hooksPath .githooks
+```
+
+### SBOM
+
+Every push, pull request and release produces CycloneDX SBOMs, validated against the
+CycloneDX schema and attached to GitHub releases:
+
+- `isthiscoloursimilar.cdx.json`: what the package ships. It has zero runtime
+  dependencies, so it lists no third-party components.
+- `isthiscoloursimilar-build.cdx.json`: the full build toolchain.
+
+```shell
+pnpm run sbom            # generate into ./sbom
+pnpm run sbom:validate   # schema check needs cyclonedx-cli; set SBOM_VALIDATE_STRICT=0 to skip it
+```
 
 ### Browser Demo
 

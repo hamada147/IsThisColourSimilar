@@ -5,6 +5,33 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **CIEDE2000 mean hue (`h̄'`)** was not wrapped back into `[0°, 360°)` when the two
+  hues were more than 180° apart and summed to 360° or more (180° was always added
+  instead of subtracted). The `ΔΘ` rotation term is not periodic, so affected pairs
+  were off by up to ~2×10⁻⁴, more than the 4-decimal precision of the reference data.
+  The 34 published pairs do not exercise this case; a differential test against an
+  independent implementation of the paper caught it.
+
+### Added
+
+- Test suite rewritten by behaviour (difference, conversions, parsing, lightness,
+  distribution) with independent oracles, a differential CIEDE2000 test, and 100%
+  coverage enforced by `c8`.
+- Allure results via `allure-node-test`, with tests classified by epic, feature,
+  story and severity.
+- Git hooks in `.githooks/` (Conventional Commits, DCO sign-off, signing check).
+- CycloneDX SBOM generation and validation in CI, attached to releases.
+- CI linting of shell scripts (ShellCheck) and workflows (actionlint), Biome lint
+  over the tests, and a check that the committed build output is up to date.
+
+### Changed
+
+- Development moved to pnpm and Node.js 26.
+
 ## [3.0.1] - 2026-09-12
 
 ### Fixed

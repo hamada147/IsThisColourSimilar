@@ -41,13 +41,18 @@ Then force-push your branch: `git push --force-with-lease`.
 
 ### Making it automatic
 
-Use a shell alias such as `alias gcs='git commit -s'` so you don't forget. Many editors
-and Git GUIs also have a "sign off" option.
+This repository ships a `prepare-commit-msg` hook that adds the trailer for you. Enable
+the repository hooks once after cloning:
+
+```bash
+git config core.hooksPath .githooks
+```
 
 ## Enforcement
 
-Pull requests whose commits lack a valid sign-off will not be merged. Please fix them
-as described above before requesting review.
+* The `commit-msg` hook rejects local commits that lack a sign-off matching the commit
+  author (and headers that are not Conventional Commits).
+* Pull requests whose commits lack a valid sign-off will not be merged.
 
 ---
 
