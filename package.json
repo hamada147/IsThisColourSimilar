@@ -1,6 +1,6 @@
 {
   "name": "isthiscoloursimilar",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "A JavaScript/TypeScript implementation of CIEDE2000 (Delta E 2000) colour difference and colour-space conversions.",
   "main": "Colours.js",
   "types": "Colours.d.ts",
