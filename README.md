@@ -152,6 +152,15 @@ Open `index.html` in any modern browser for interactive examples:
 - Lightness adjustment tool
 - Real-time conversions
 
+### Contributing
+
+Contributions are welcome. Please:
+
+- Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+- Sign off every commit (`git commit -s`) as described in [DCO.md](DCO.md).
+- Report security vulnerabilities privately, as described in [SECURITY.md](SECURITY.md),
+  not in public issues.
+
 ## Story behind this
 
 ### Short
